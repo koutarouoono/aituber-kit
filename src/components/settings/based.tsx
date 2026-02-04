@@ -15,6 +15,11 @@ const Based = () => {
   const selectLanguage = settingsStore((s) => s.selectLanguage)
   const showAssistantText = settingsStore((s) => s.showAssistantText)
   const showCharacterName = settingsStore((s) => s.showCharacterName)
+  const assistantTextFontSize = settingsStore((s) => s.assistantTextFontSize)
+  const assistantTextFontFamily = settingsStore(
+    (s) => s.assistantTextFontFamily
+  )
+  const assistantTextColor = settingsStore((s) => s.assistantTextColor)
   const showControlPanel = settingsStore((s) => s.showControlPanel)
   const useVideoAsBackground = settingsStore((s) => s.useVideoAsBackground)
   const changeEnglishToJapanese = settingsStore(
@@ -27,6 +32,8 @@ const Based = () => {
   const [isUploading, setIsUploading] = useState(false)
   const [uploadError, setUploadError] = useState<string | null>(null)
   const backgroundImageUrl = homeStore((s) => s.backgroundImageUrl)
+  const [systemFonts, setSystemFonts] = useState<string[]>([])
+  const [fontsLoading, setFontsLoading] = useState(false)
 
   useEffect(() => {
     setIsLoading(true)
@@ -44,6 +51,26 @@ const Based = () => {
         setIsLoading(false)
       })
   }, [t])
+
+  // システムフォントを取得
+  useEffect(() => {
+    if (showAssistantText) {
+      setFontsLoading(true)
+      fetch('/api/get-system-fonts')
+        .then((res) => res.json())
+        .then((data) => {
+          if (data.fonts && data.fonts.length > 0) {
+            setSystemFonts(data.fonts)
+          }
+        })
+        .catch((error) => {
+          console.error('Error fetching system fonts:', error)
+        })
+        .finally(() => {
+          setFontsLoading(false)
+        })
+    }
+  }, [showAssistantText])
 
   const handleBackgroundUpload = async (file: File) => {
     // ファイルタイプの検証
@@ -228,6 +255,97 @@ const Based = () => {
           />
         </div>
       </div>
+
+      {/* アシスタントテキストスタイル設定 */}
+      {showAssistantText && (
+        <div className="my-6">
+          <div className="my-4 text-xl font-bold">
+            {t('AssistantTextStyle')}
+          </div>
+
+          {/* フォントサイズ */}
+          <div className="my-4">
+            <div className="my-2 font-bold">{t('FontSize')}</div>
+            <div className="flex items-center gap-4">
+              <input
+                type="range"
+                min="12"
+                max="48"
+                value={assistantTextFontSize}
+                onChange={(e) =>
+                  settingsStore.setState({
+                    assistantTextFontSize: parseInt(e.target.value),
+                  })
+                }
+                className="w-48"
+              />
+              <span className="w-16 text-center">{assistantTextFontSize}px</span>
+            </div>
+          </div>
+
+          {/* フォント種類 */}
+          <div className="my-4">
+            <div className="my-2 font-bold">{t('FontFamily')}</div>
+            {fontsLoading ? (
+              <div className="text-sm text-gray-500">{t('Loading')}</div>
+            ) : (
+              <select
+                className="px-4 py-2 bg-white hover:bg-white-hover rounded-lg max-w-md"
+                value={assistantTextFontFamily}
+                onChange={(e) =>
+                  settingsStore.setState({
+                    assistantTextFontFamily: e.target.value,
+                  })
+                }
+              >
+                <option value="default">{t('FontDefault')}</option>
+                {systemFonts.length > 0 && (
+                  <optgroup label={t('SystemFonts')}>
+                    {systemFonts.map((font) => (
+                      <option key={font} value={font}>
+                        {font}
+                      </option>
+                    ))}
+                  </optgroup>
+                )}
+              </select>
+            )}
+            {/* プレビュー */}
+            {assistantTextFontFamily !== 'default' && (
+              <div
+                className="mt-2 p-2 border rounded bg-gray-50"
+                style={{ fontFamily: `"${assistantTextFontFamily}", sans-serif` }}
+              >
+                {t('FontPreview')}: あいうえお ABC 123
+              </div>
+            )}
+          </div>
+
+          {/* テキスト色 */}
+          <div className="my-4">
+            <div className="my-2 font-bold">{t('TextColor')}</div>
+            <div className="flex items-center gap-4">
+              <input
+                type="color"
+                value={assistantTextColor}
+                onChange={(e) =>
+                  settingsStore.setState({ assistantTextColor: e.target.value })
+                }
+                className="w-12 h-10 rounded cursor-pointer"
+              />
+              <input
+                type="text"
+                value={assistantTextColor}
+                onChange={(e) =>
+                  settingsStore.setState({ assistantTextColor: e.target.value })
+                }
+                className="px-4 py-2 w-32 bg-white hover:bg-white-hover rounded-lg"
+                placeholder="#555555"
+              />
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* キャラクター名表示設定 */}
       <div className="my-6">

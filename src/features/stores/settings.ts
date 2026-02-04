@@ -172,6 +172,9 @@ interface Character {
   selectedPresetIndex: number
   showAssistantText: boolean
   showCharacterName: boolean
+  assistantTextFontSize: number
+  assistantTextFontFamily: string
+  assistantTextColor: string
   systemPrompt: string
   selectedVrmPath: string
   selectedLive2DPath: string
@@ -455,6 +458,12 @@ const getInitialValuesFromEnv = (): SettingsState => ({
     process.env.NEXT_PUBLIC_SHOW_ASSISTANT_TEXT === 'true' ? true : false,
   showCharacterName:
     process.env.NEXT_PUBLIC_SHOW_CHARACTER_NAME === 'true' ? true : false,
+  assistantTextFontSize:
+    parseInt(process.env.NEXT_PUBLIC_ASSISTANT_TEXT_FONT_SIZE || '24') || 24,
+  assistantTextFontFamily:
+    process.env.NEXT_PUBLIC_ASSISTANT_TEXT_FONT_FAMILY || 'default',
+  assistantTextColor:
+    process.env.NEXT_PUBLIC_ASSISTANT_TEXT_COLOR || '#555555',
   systemPrompt:
     process.env.NEXT_PUBLIC_SYSTEM_PROMPT ||
     process.env.NEXT_PUBLIC_CHARACTER_PRESET1 ||
@@ -764,6 +773,9 @@ const settingsStore = create<SettingsState>()(
         selectedPresetIndex: state.selectedPresetIndex,
         showAssistantText: state.showAssistantText,
         showCharacterName: state.showCharacterName,
+        assistantTextFontSize: state.assistantTextFontSize,
+        assistantTextFontFamily: state.assistantTextFontFamily,
+        assistantTextColor: state.assistantTextColor,
         systemPrompt: state.systemPrompt,
         selectLanguage: state.selectLanguage,
         changeEnglishToJapanese: state.changeEnglishToJapanese,
